@@ -2,58 +2,78 @@ import { SessionKind, SpeakerTag } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export async function getSpeakers(filterTag?: SpeakerTag) {
-  return prisma.speaker.findMany({
-    where: filterTag ? { roleTag: filterTag } : undefined,
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    include: {
-      sessions: {
-        include: {
-          session: true,
+  try {
+    return await prisma.speaker.findMany({
+      where: filterTag ? { roleTag: filterTag } : undefined,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      include: {
+        sessions: {
+          include: {
+            session: true,
+          },
         },
       },
-    },
-  });
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getSpeakerBySlug(slug: string) {
-  return prisma.speaker.findUnique({
-    where: { slug },
-    include: {
-      sessions: {
-        include: {
-          session: true,
+  try {
+    return await prisma.speaker.findUnique({
+      where: { slug },
+      include: {
+        sessions: {
+          include: {
+            session: true,
+          },
         },
       },
-    },
-  });
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function getTopics(onlyFeatured = false) {
-  return prisma.topic.findMany({
-    where: onlyFeatured ? { featuredOnHome: true } : undefined,
-    orderBy: { sortOrder: "asc" },
-  });
+  try {
+    return await prisma.topic.findMany({
+      where: onlyFeatured ? { featuredOnHome: true } : undefined,
+      orderBy: { sortOrder: "asc" },
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getSessions(kind?: SessionKind) {
-  return prisma.session.findMany({
-    where: kind ? { kind } : undefined,
-    orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
-    include: {
-      speakers: {
-        include: {
-          speaker: true,
+  try {
+    return await prisma.session.findMany({
+      where: kind ? { kind } : undefined,
+      orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
+      include: {
+        speakers: {
+          include: {
+            speaker: true,
+          },
         },
       },
-    },
-  });
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getGalleryImages(limit?: number) {
-  return prisma.galleryImage.findMany({
-    orderBy: [{ sortOrder: "asc" }, { year: "desc" }],
-    take: limit,
-  });
+  try {
+    return await prisma.galleryImage.findMany({
+      orderBy: [{ sortOrder: "asc" }, { year: "desc" }],
+      take: limit,
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getPolicyPage(slug: string) {

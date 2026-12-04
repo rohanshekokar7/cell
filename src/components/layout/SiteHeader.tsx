@@ -49,27 +49,37 @@ export function SiteHeader({ eventName, user }: SiteHeaderProps) {
             title={eventName}
             className="flex items-center gap-2.5 text-[var(--color-primary)] font-bold tracking-tight shrink-0 py-1"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[#fcd34d] font-display text-lg font-extrabold shadow-xs"
-            >
-              G
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="font-display text-base sm:text-lg font-bold text-[var(--color-primary)]">
-                GES 2027
-              </span>
-              <span className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-ink-muted)]">
+            {pathname === "/" ? (
+              <span className="flex items-center gap-2">
                 <Image
                   src="/assets/legacy/videos/e_cell.png"
-                  alt=""
-                  width={72}
-                  height={15}
-                  className="h-3.5 w-auto object-contain invert opacity-80"
+                  alt="E-Cell IIT Kharagpur"
+                  width={120}
+                  height={28}
+                  className="h-7 w-auto object-contain invert"
                 />
-                <span>IIT Kharagpur</span>
+                <span className="hidden sm:inline text-xs font-medium text-[var(--color-ink-muted)]">
+                  IIT Kharagpur
+                </span>
               </span>
-            </span>
+            ) : (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[#fcd34d] font-display text-lg font-extrabold shadow-xs"
+                >
+                  G
+                </span>
+                <span className="flex flex-col leading-tight">
+                  <span className="font-display text-base sm:text-lg font-bold text-[var(--color-primary)]">
+                    GES 2027
+                  </span>
+                  <span className="hidden sm:inline text-[11px] font-medium text-[var(--color-ink-muted)]">
+                    IIT Kharagpur
+                  </span>
+                </span>
+              </>
+            )}
           </Link>
 
           {/* Desktop Navigation */}

@@ -77,27 +77,43 @@ export async function getGalleryImages(limit?: number) {
 }
 
 export async function getPolicyPage(slug: string) {
-  return prisma.page.findUnique({
-    where: { slug },
-  });
+  try {
+    return await prisma.page.findUnique({
+      where: { slug },
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function getAllPolicyPages() {
-  return prisma.page.findMany({
-    orderBy: { slug: "asc" },
-  });
+  try {
+    return await prisma.page.findMany({
+      orderBy: { slug: "asc" },
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getActiveFeeCategories() {
-  return prisma.feeCategory.findMany({
-    where: { active: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  try {
+    return await prisma.feeCategory.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getActiveAccommodationOptions() {
-  return prisma.accommodationOption.findMany({
-    where: { active: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  try {
+    return await prisma.accommodationOption.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    });
+  } catch {
+    return [];
+  }
 }

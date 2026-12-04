@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" role="img" aria-label="Organisation Name 4">
+  <rect width="260" height="88" rx="12" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1.5"/>
+  <rect x="18" y="22" width="44" height="44" rx="10" fill="#0F2744"/>
+  <circle cx="40" cy="44" r="10" fill="#E59A2B"/>
+  <text x="76" y="42" fill="#0F2744" font-family="system-ui, sans-serif" font-size="14" font-weight="700">ORGANISATION</text>
+  <text x="76" y="60" fill="#475569" font-family="system-ui, sans-serif" font-size="12">Partner Placeholder 4</text>
+</svg>

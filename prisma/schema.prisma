@@ -1,0 +1,461 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  SUPER_ADMIN
+  CONTENT_EDITOR
+  REGISTRATION_MANAGER
+  REVIEWER
+}
+
+enum SpeakerTag {
+  KEYNOTE
+  PANEL_MEMBER
+  WORKSHOP_LEAD
+}
+
+enum SessionKind {
+  PANEL
+  KEYNOTE
+  WORKSHOP
+}
+
+enum SubmissionType {
+  ABSTRACT
+  FULL_PAPER
+  CASE_STUDY
+  PITCH_DECK
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ACCEPTED
+  REVISION_REQUESTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum EventKind {
+  GES
+  CONFERENCE
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  FAILED
+}
+
+enum PaymentStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum ImportantDateKind {
+  CFP_OPEN
+  ABSTRACT_DEADLINE
+  ACCEPTANCE_NOTIFICATION
+  EARLY_BIRD_DEADLINE
+  FULL_PAPER_DEADLINE
+  REGISTRATION_DEADLINE
+  CONFERENCE_DATES
+  SUMMIT_DATES
+  CUSTOM
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  name                String
+  email               String    @unique
+  emailVerified       DateTime?
+  passwordHash        String?
+  image               String?
+  role                Role      @default(USER)
+  title               String?
+  phone               String?
+  organisation        String?
+  designation         String?
+  city                String?
+  country             String?
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  submissions   Submission[]
+  registrations Registration[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+}
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  purpose   String   // "EMAIL_VERIFY" | "PASSWORD_RESET"
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose])
+}
+
+model Event {
+  id                   String    @id @default(cuid())
+  slug                 String    @unique @default("default")
+  gesName              String
+  conferenceName       String
+  tagline              String
+  gesDatesText         String    @default("[TBD]")
+  conferenceDatesText  String    @default("[TBD]")
+  venue                String    @default("[TBD] — Main Convention Centre")
+  cityCountry          String    @default("City, Country [TBD]")
+  timezone             String    @default("Asia/Kolkata")
+  brochureUrl          String    @default("/api/brochure")
+  earlyBirdDeadline    DateTime?
+  gesPaymentEnabled    Boolean   @default(false)
+  accommodationEnabled Boolean   @default(false)
+  maxAbstractWords     Int       @default(300)
+  maxFileSizeMb        Int       @default(10)
+  defaultCurrency      String    @default("INR")
+  supportedCurrencies  String[]  @default(["INR", "USD"])
+  contactEmail         String
+  contactPhone         String
+  contactAddress       String
+  socialLinks          Json      // { linkedin, x, youtube, instagram, website }
+  aboutGesTitle        String
+  aboutGesText         String
+  aboutGesImage        String
+  aboutConfTitle       String
+  aboutConfText        String
+  aboutConfImage       String
+  conferenceFactBlock  Json      // { dates, startTime, venue, organisers, websiteUrl }
+  conferenceScopeText  String
+  conferenceCounters   Json      // Array<{ label: string; value: string }>
+  whoShouldAttendImage String
+  whoShouldAttendItems Json      // Array<string>
+  benefits             Json      // Array<{ icon: string; title: string; description: string }>
+  partnerLogos         Json      // Array<{ name: string; logoUrl: string; tier: string }>
+  footerAbout          String
+  dataRetentionNote    String
+  updatedAt            DateTime  @updatedAt
+}
+
+model ImportantDate {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  label             String
+  description       String?
+  date              DateTime?
+  displayDate       String            @default("[TBD]")
+  targetRoute       String            @default("/submission")
+  kind              ImportantDateKind @default(CUSTOM)
+  showInDeadlineBar Boolean           @default(false)
+  showOnTimeline    Boolean           @default(true)
+  sortOrder         Int               @default(0)
+  updatedAt         DateTime          @updatedAt
+
+  @@index([sortOrder])
+  @@index([showInDeadlineBar])
+}
+
+model Speaker {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String
+  designation  String
+  organisation String
+  bio          String
+  photoUrl     String     @default("/images/placeholders/speaker-avatar.svg")
+  roleTag      SpeakerTag @default(KEYNOTE)
+  sessionTitle String?
+  sortOrder    Int        @default(0)
+  featured     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  sessions SessionSpeaker[]
+
+  @@index([sortOrder])
+  @@index([roleTag])
+}
+
+model Session {
+  id          String      @id @default(cuid())
+  kind        SessionKind
+  title       String
+  description String
+  dateText    String      @default("[TBD]")
+  timeText    String      @default("[TBD]")
+  room        String      @default("Room [TBD]")
+  seatLimit   Int?
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  speakers SessionSpeaker[]
+
+  @@index([kind, sortOrder])
+}
+
+model SessionSpeaker {
+  sessionId String
+  speakerId String
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker   Speaker @relation(fields: [speakerId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, speakerId])
+}
+
+model Topic {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  trackCode      String
+  title          String
+  description    String
+  featuredOnHome Boolean      @default(false)
+  sortOrder      Int          @default(0)
+  submissions    Submission[]
+
+  @@index([featuredOnHome, sortOrder])
+}
+
+model Submission {
+  id                             String           @id @default(cuid())
+  submissionCode                 String           @unique
+  userId                         String
+  user                           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                          String
+  topicId                        String
+  topic                          Topic            @relation(fields: [topicId], references: [id])
+  type                           SubmissionType
+  abstract                       String
+  keywords                       String[]
+  correspondingAuthorName        String
+  correspondingAuthorEmail       String
+  correspondingAuthorAffiliation String
+  originalityDeclared            Boolean          @default(false)
+  consentGiven                   Boolean          @default(false)
+  status                         SubmissionStatus @default(SUBMITTED)
+  adminComment                   String?
+  submittedAt                    DateTime         @default(now())
+  updatedAt                      DateTime         @updatedAt
+
+  files     SubmissionFile[]
+  coAuthors CoAuthor[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([topicId])
+}
+
+model SubmissionFile {
+  id           String     @id @default(cuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  fileName     String
+  fileUrl      String
+  storageKey   String
+  mimeType     String
+  sizeBytes    Int
+  uploadedAt   DateTime   @default(now())
+
+  @@index([submissionId])
+}
+
+model CoAuthor {
+  id           String     @id @default(cuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  name         String
+  email        String
+  affiliation  String
+  sortOrder    Int        @default(0)
+
+  @@index([submissionId])
+}
+
+model FeeCategory {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  description   String
+  earlyBirdInr  Int
+  regularInr    Int
+  earlyBirdUsd  Int
+  regularUsd    Int
+  sortOrder     Int            @default(0)
+  active        Boolean        @default(true)
+  registrations Registration[]
+
+  @@index([active, sortOrder])
+}
+
+model AccommodationOption {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  nights        Int
+  roomType      String         // "SINGLE" | "DOUBLE"
+  priceInr      Int
+  priceUsd      Int
+  active        Boolean        @default(true)
+  sortOrder     Int            @default(0)
+  registrations Registration[]
+
+  @@index([active, sortOrder])
+}
+
+model Registration {
+  id                    String               @id @default(cuid())
+  registrationCode      String               @unique
+  eventType             EventKind
+  userId                String?
+  user                  User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title                 String
+  fullName              String
+  email                 String
+  phone                 String
+  organisation          String?
+  designation           String?
+  city                  String?
+  country               String
+  participationType     String?              // Participant, Student, Speaker, Other
+  sessionInterests      String[]             @default([])
+  howDidYouHear         String?
+  interestedIn          String[]             @default([])
+  billingAddress        String?
+  currency              String               @default("INR")
+  participantCount      Int                  @default(1)
+  feeCategoryId         String?
+  feeCategory           FeeCategory?         @relation(fields: [feeCategoryId], references: [id])
+  accommodationOptionId String?
+  accommodationOption   AccommodationOption? @relation(fields: [accommodationOptionId], references: [id])
+  unitFee               Int                  @default(0)
+  accommodationFee      Int                  @default(0)
+  totalAmount           Int                  @default(0)
+  isEarlyBird           Boolean              @default(false)
+  status                RegistrationStatus   @default(PENDING)
+  consentGiven          Boolean              @default(false)
+  termsAccepted         Boolean              @default(false)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  payments Payment[]
+
+  @@unique([email, eventType])
+  @@index([eventType, status])
+  @@index([userId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  registrationId    String
+  registration      Registration  @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  provider          String        // "razorpay" | "mock"
+  providerOrderId   String        @unique
+  providerPaymentId String?       @unique
+  amount            Int
+  currency          String
+  status            PaymentStatus @default(CREATED)
+  rawPayload        Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([registrationId])
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  title     String
+  caption   String?
+  imageUrl  String
+  eventTag  String   @default("GES 2027")
+  year      Int      @default(2027)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([year, eventTag])
+  @@index([sortOrder])
+}
+
+model Page {
+  id              String   @id @default(cuid())
+  slug            String   @unique // terms, privacy, code-of-conduct, guidelines
+  title           String
+  summary         String?
+  contentMarkdown String
+  templateFileUrl String?
+  updatedAt       DateTime @updatedAt
+}
+
+model EmailTemplate {
+  id            String   @id @default(cuid())
+  key           String   @unique
+  name          String
+  subject       String
+  bodyHtml      String
+  bodyText      String
+  variablesHint String
+  updatedAt     DateTime @updatedAt
+}
+
+model OutboxEmail {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  bodyHtml  String
+  bodyText  String
+  provider  String
+  status    String   @default("SENT")
+  createdAt DateTime @default(now())
+
+  @@index([to, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  eventName String
+  path      String
+  step      String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([eventName, createdAt])
+}

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ges2027_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ges
+      POSTGRES_PASSWORD: ges_dev_password
+      POSTGRES_DB: ges_2027
+    ports:
+      - "5432:5432"
+    volumes:
+      - ges2027_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ges -d ges_2027"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ges2027_pgdata:

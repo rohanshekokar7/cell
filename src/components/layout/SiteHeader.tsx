@@ -50,18 +50,13 @@ export function SiteHeader({ eventName, user }: SiteHeaderProps) {
             className="flex items-center gap-2.5 text-[var(--color-primary)] font-bold tracking-tight shrink-0 py-1"
           >
             {pathname === "/" ? (
-              <span className="flex items-center gap-2">
-                <Image
-                  src="/assets/legacy/videos/e_cell.png"
-                  alt="E-Cell IIT Kharagpur"
-                  width={120}
-                  height={28}
-                  className="h-7 w-auto object-contain invert"
-                />
-                <span className="hidden sm:inline text-xs font-medium text-[var(--color-ink-muted)]">
-                  IIT Kharagpur
-                </span>
-              </span>
+              <Image
+                src="/assets/legacy/videos/e_cell.png"
+                alt="E-Cell IIT Kharagpur"
+                width={120}
+                height={28}
+                className="h-7 w-auto object-contain invert"
+              />
             ) : (
               <>
                 <span
@@ -70,13 +65,8 @@ export function SiteHeader({ eventName, user }: SiteHeaderProps) {
                 >
                   G
                 </span>
-                <span className="flex flex-col leading-tight">
-                  <span className="font-display text-base sm:text-lg font-bold text-[var(--color-primary)]">
-                    GES 2027
-                  </span>
-                  <span className="hidden sm:inline text-[11px] font-medium text-[var(--color-ink-muted)]">
-                    IIT Kharagpur
-                  </span>
+                <span className="font-display text-base sm:text-lg font-bold text-[var(--color-primary)]">
+                  GES 2027
                 </span>
               </>
             )}

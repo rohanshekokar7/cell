@@ -53,19 +53,19 @@ export function SiteHeader({ eventName, user }: SiteHeaderProps) {
               <Image
                 src="/assets/legacy/videos/e_cell.png"
                 alt="E-Cell IIT Kharagpur"
-                width={120}
-                height={28}
-                className="h-7 w-auto object-contain invert"
+                width={160}
+                height={40}
+                className="h-10 w-auto object-contain invert"
               />
             ) : (
               <>
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[#fcd34d] font-display text-lg font-extrabold shadow-xs"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[#fcd34d] font-display text-xl font-extrabold shadow-xs"
                 >
                   G
                 </span>
-                <span className="font-display text-base sm:text-lg font-bold text-[var(--color-primary)]">
+                <span className="font-display text-lg sm:text-xl font-bold text-[var(--color-primary)]">
                   GES 2027
                 </span>
               </>
